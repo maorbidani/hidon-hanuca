@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+@custom-variant landscape (@media (orientation: landscape));
+@custom-variant short-landscape (@media (orientation: landscape) and (max-height: 540px));
+
 @layer base {
   :root {
     --font-display: 'Rubik', system-ui, -apple-system, sans-serif;

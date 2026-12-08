@@ -91,21 +91,21 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   // ---------------- LOBBY ----------------
   if (roomState.phase === 'LOBBY') {
     return (
-      <div className="max-w-xl mx-auto px-4 py-10">
-        <div className="bg-[#112042] border border-white/10 rounded-3xl p-6 sm:p-8 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-amber-400/15 border border-amber-400/30 text-amber-400 flex items-center justify-center mx-auto mb-4">
-            <AvatarIcon avatarId={me?.avatar ?? 'dreidel'} className="w-9 h-9" />
+      <div className="max-w-xl w-full mx-auto px-4 py-6 flex-1 min-h-0 flex items-center justify-center">
+        <div className="w-full bg-[#112042] border border-white/10 rounded-3xl p-6 sm:p-8 short-landscape:p-5 text-center">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-400/15 border border-amber-400/30 text-amber-400 flex items-center justify-center mx-auto mb-3">
+            <AvatarIcon avatarId={me?.avatar ?? 'dreidel'} className="w-8 h-8" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-display font-bold text-white mb-2">
             שלום {me?.name ?? 'שחקן'}, את/ה בפנים!
           </h1>
-          <p className="text-slate-300 text-sm mb-6">
+          <p className="text-slate-300 text-sm mb-4">
             חדר משחק <span className="font-mono-num text-amber-400 font-bold" dir="ltr">{roomState.pin}</span>
             <span className="mx-2 text-slate-500">·</span>
             <span>{roomState.players.length} שחקנים מחוברים</span>
           </p>
 
-          <div className="bg-[#081229] border border-white/10 rounded-2xl p-5 text-sm text-slate-300 leading-relaxed">
+          <div className="bg-[#081229] border border-white/10 rounded-2xl p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
             השאירו את המסך פתוח — ברגע שהמנחה יתחיל את החידון, יופיעו כאן הכפתורים הצבעוניים עם התשובות.
           </div>
         </div>
@@ -120,18 +120,18 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     if (lockedAnswer !== null) {
       const pickedTheme = ANSWER_THEMES[lockedAnswer];
       return (
-        <div className="max-w-2xl mx-auto px-4 py-8">
-          <div className="bg-[#112042] border border-white/10 rounded-3xl p-8 text-center">
+        <div className="max-w-2xl w-full mx-auto px-4 py-6 flex-1 min-h-0 flex items-center justify-center">
+          <div className="w-full bg-[#112042] border border-white/10 rounded-3xl p-6 sm:p-8 text-center">
             <div
-              className={`w-16 h-16 rounded-2xl ${pickedTheme.bg} text-white flex items-center justify-center mx-auto mb-5 shadow-lg`}
+              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${pickedTheme.bg} text-white flex items-center justify-center mx-auto mb-4 shadow-lg`}
             >
-              <ShapeIcon shape={pickedTheme.shape} className="w-8 h-8" />
+              <ShapeIcon shape={pickedTheme.shape} className="w-7 h-7 sm:w-8 sm:h-8" />
             </div>
-            <h2 className="text-2xl font-display font-bold text-white mb-2">התשובה שלך נקלטה!</h2>
-            <p className="text-slate-300 text-sm mb-6">
+            <h2 className="text-xl sm:text-2xl font-display font-bold text-white mb-2">התשובה שלך נקלטה!</h2>
+            <p className="text-slate-300 text-sm mb-5">
               בחרת: <span className="font-semibold text-white">{q.options[lockedAnswer]}</span>
             </p>
-            <div className="inline-flex items-center gap-2 text-xs text-amber-300 bg-[#081229] border border-white/10 rounded-xl px-4 py-2.5">
+            <div className="inline-flex items-center gap-2 text-xs text-amber-300 bg-[#081229] border border-white/10 rounded-xl px-4 py-2">
               <Clock className="w-4 h-4" />
               <span>ממתינים לסיום הטיימר או לשאר המתחרים ({secondsLeft} שנ׳)</span>
             </div>
@@ -141,15 +141,15 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     }
 
     return (
-      <div className="max-w-4xl mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4 min-h-[calc(100dvh-76px)]">
+      <div className="max-w-5xl w-full mx-auto px-3 sm:px-6 py-2.5 sm:py-4 short-landscape:py-2 flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3 short-landscape:gap-2 overflow-hidden">
         {/* Compact Status Strip */}
-        <div className="bg-[#112042] border border-white/10 rounded-2xl px-4 py-3">
-          <div className="flex items-center justify-between gap-2 text-xs sm:text-sm mb-2">
+        <div className="bg-[#112042] border border-white/10 rounded-2xl px-3.5 py-2 shrink-0">
+          <div className="flex items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
             <span className="font-mono-num font-bold text-amber-400">
               שאלה {q.index + 1} / {q.total}
             </span>
             <span
-              className={`font-mono-num font-bold text-base ${
+              className={`font-mono-num font-bold text-sm sm:text-base ${
                 secondsLeft <= 5 ? 'text-rose-400' : 'text-white'
               }`}
             >
@@ -170,26 +170,26 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         </div>
 
         {/* Question Prompt */}
-        <div className="bg-[#112042] border border-white/10 rounded-2xl p-4 sm:p-6 text-center">
-          <p className="text-xs text-amber-300 mb-1">{q.category}</p>
-          <h1 className="text-lg sm:text-2xl font-display font-bold text-white leading-snug text-balance">
+        <div className="bg-[#112042] border border-white/10 rounded-2xl px-4 py-2.5 sm:py-4 short-landscape:py-2 text-center shrink-0">
+          <p className="text-[11px] sm:text-xs text-amber-300 mb-0.5 short-landscape:hidden">{q.category}</p>
+          <h1 className="text-base sm:text-2xl short-landscape:text-sm font-display font-bold text-white leading-snug text-balance">
             {q.question}
           </h1>
         </div>
 
-        {/* 4 Colored Kahoot Answer Buttons with Answer Text */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+        {/* 4 Colored Kahoot Answer Buttons: Stacks in Portrait, 2x2 Grid in Landscape without Scroll */}
+        <div className="grid grid-cols-1 landscape:grid-cols-2 sm:grid-cols-2 gap-2.5 sm:gap-3 flex-1 min-h-0">
           {ANSWER_THEMES.map((theme) => (
             <button
               key={theme.index}
               type="button"
               onClick={() => handleTapAnswer(theme.index)}
-              className={`min-h-[82px] sm:min-h-[132px] rounded-2xl p-4 sm:p-5 border text-right flex items-center gap-4 text-white shadow-md active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-4 ${theme.bg} ${theme.hoverBg} ${theme.border} ${theme.ring}`}
+              className={`min-h-[56px] h-full rounded-2xl p-3 sm:p-5 short-landscape:p-2.5 border text-right flex items-center gap-3 sm:gap-4 text-white shadow-md active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-4 min-h-0 ${theme.bg} ${theme.hoverBg} ${theme.border} ${theme.ring}`}
             >
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-black/20 flex items-center justify-center shrink-0">
-                <ShapeIcon shape={theme.shape} className="w-6 h-6 sm:w-7 sm:h-7" />
+              <div className="w-10 h-10 sm:w-12 sm:h-12 short-landscape:w-8 short-landscape:h-8 rounded-xl bg-black/20 flex items-center justify-center shrink-0">
+                <ShapeIcon shape={theme.shape} className="w-5 h-5 sm:w-7 sm:h-7 short-landscape:w-4 short-landscape:h-4" />
               </div>
-              <span className="font-display font-bold text-base sm:text-xl leading-snug flex-1">
+              <span className="font-display font-bold text-sm sm:text-xl short-landscape:text-xs leading-snug flex-1">
                 {q.options[theme.index]}
               </span>
             </button>
@@ -209,23 +209,23 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         : '';
 
     return (
-      <div className="max-w-xl mx-auto px-4 py-8">
+      <div className="max-w-xl w-full mx-auto px-4 py-6 flex-1 min-h-0 flex items-center justify-center">
         <div
-          className={`rounded-3xl p-6 sm:p-8 text-center border ${
+          className={`w-full rounded-3xl p-5 sm:p-8 short-landscape:p-4 text-center border ${
             isCorrect
               ? 'bg-emerald-950/70 border-emerald-500/40'
               : 'bg-rose-950/60 border-rose-500/40'
           }`}
         >
           <div
-            className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 ${
+            className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center mx-auto mb-3 ${
               isCorrect ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'
             }`}
           >
-            {isCorrect ? <Check className="w-9 h-9 stroke-[3]" /> : <X className="w-9 h-9 stroke-[3]" />}
+            {isCorrect ? <Check className="w-8 h-8 stroke-[3]" /> : <X className="w-8 h-8 stroke-[3]" />}
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-display font-bold text-white mb-2">
+          <h2 className="text-xl sm:text-3xl font-display font-bold text-white mb-1.5">
             {isCorrect
               ? 'כל הכבוד! תשובה נכונה'
               : timedOut
@@ -234,7 +234,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
           </h2>
 
           {isCorrect && yourResult ? (
-            <p className="font-mono-num text-xl font-bold text-emerald-300 mb-4">
+            <p className="font-mono-num text-lg sm:text-xl font-bold text-emerald-300 mb-3">
               +{yourResult.pointsEarned.toLocaleString('he-IL')} נקודות
               {yourResult.streak >= 2 && (
                 <span className="text-amber-300 text-sm font-sans mr-2">
@@ -243,21 +243,21 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
               )}
             </p>
           ) : (
-            <p className="text-sm text-slate-200 mb-4">
+            <p className="text-xs sm:text-sm text-slate-200 mb-3">
               התשובה הנכונה: <span className="font-bold text-white">{correctOption}</span>
             </p>
           )}
 
-          <div className="bg-[#081229]/75 border border-white/10 rounded-2xl p-4 grid grid-cols-2 gap-4 text-center mb-4">
+          <div className="bg-[#081229]/75 border border-white/10 rounded-2xl p-3.5 grid grid-cols-2 gap-4 text-center mb-3">
             <div>
               <span className="block text-xs text-slate-400">הניקוד שלך</span>
-              <span className="font-mono-num text-2xl font-bold text-amber-400">
+              <span className="font-mono-num text-xl sm:text-2xl font-bold text-amber-400">
                 {(me?.score ?? 0).toLocaleString('he-IL')}
               </span>
             </div>
             <div>
               <span className="block text-xs text-slate-400">דירוג נוכחי</span>
-              <span className="font-mono-num text-2xl font-bold text-white">
+              <span className="font-mono-num text-xl sm:text-2xl font-bold text-white">
                 {myRank > 0 ? `${myRank} / ${roomState.players.length}` : '-'}
               </span>
             </div>
@@ -273,26 +273,26 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
 
   // ---------------- PODIUM ----------------
   return (
-    <div className="max-w-xl mx-auto px-4 py-10">
-      <div className="bg-[#112042] border border-amber-400/30 rounded-3xl p-8 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-amber-400/15 text-amber-400 flex items-center justify-center mx-auto mb-4">
-          {myRank <= 3 ? <Trophy className="w-9 h-9" /> : <Flame className="w-9 h-9" />}
+    <div className="max-w-xl w-full mx-auto px-4 py-6 flex-1 min-h-0 flex items-center justify-center">
+      <div className="w-full bg-[#112042] border border-amber-400/30 rounded-3xl p-6 sm:p-8 text-center">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-400/15 text-amber-400 flex items-center justify-center mx-auto mb-3">
+          {myRank <= 3 ? <Trophy className="w-8 h-8" /> : <Flame className="w-8 h-8" />}
         </div>
-        <h1 className="text-3xl font-display font-bold text-white mb-2">החידון הסתיים!</h1>
-        <p className="text-lg text-amber-300 font-semibold mb-6">
+        <h1 className="text-2xl sm:text-3xl font-display font-bold text-white mb-1.5">החידון הסתיים!</h1>
+        <p className="text-base sm:text-lg text-amber-300 font-semibold mb-5">
           סיימת במקום {myRank} מתוך {roomState.players.length}
         </p>
 
-        <div className="bg-[#081229] border border-white/10 rounded-2xl p-5 grid grid-cols-2 gap-4">
+        <div className="bg-[#081229] border border-white/10 rounded-2xl p-4 grid grid-cols-2 gap-4">
           <div>
             <span className="block text-xs text-slate-400">ניקוד סופי</span>
-            <span className="font-mono-num text-2xl font-bold text-amber-400">
+            <span className="font-mono-num text-xl sm:text-2xl font-bold text-amber-400">
               {(me?.score ?? 0).toLocaleString('he-IL')}
             </span>
           </div>
           <div>
             <span className="block text-xs text-slate-400">תשובות נכונות</span>
-            <span className="font-mono-num text-2xl font-bold text-white">
+            <span className="font-mono-num text-xl sm:text-2xl font-bold text-white">
               {me?.correctCount ?? 0} / {roomState.totalQuestions}
             </span>
           </div>

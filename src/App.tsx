@@ -7,6 +7,8 @@ import { AvatarIcon } from './components/HanukkahIcons';
 import { MusicControls } from './components/MusicControls';
 import { HostView } from './components/HostView';
 import { PlayerView } from './components/PlayerView';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 export default function App() {
   const {
@@ -60,22 +62,22 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#081229] text-slate-50 flex flex-col">
+    <div className="min-h-[100dvh] landscape:h-[100dvh] bg-[#081229] text-slate-50 flex flex-col">
       {/* Strict 3-Zone Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#081229]/90 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
+      <header className="sticky top-0 z-30 bg-[#081229]/90 backdrop-blur-md border-b border-white/10 shrink-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 short-landscape:h-11 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Brand Wordmark */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-400 flex items-center justify-center">
-              <Flame className="w-5 h-5" />
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="w-8 h-8 short-landscape:w-7 short-landscape:h-7 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-400 flex items-center justify-center">
+              <Flame className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <span className="font-display font-bold text-lg sm:text-xl text-white whitespace-nowrap shrink-0">
+            <span className="font-display font-bold text-base sm:text-xl text-white whitespace-nowrap shrink-0">
               חידון חנוכה
             </span>
           </div>
 
           {/* Zone 2: Continuous Hanukkah Music Bar */}
-          <div className="flex items-center justify-center">
+          <div className="flex items-center justify-center min-w-0">
             <MusicControls compact={session.role === 'player'} />
           </div>
 
@@ -88,7 +90,7 @@ export default function App() {
                   hanukkahAudio.stopMusic();
                   leaveSession();
                 }}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>יציאה</span>
@@ -98,7 +100,7 @@ export default function App() {
                 type="button"
                 onClick={handleHostCreate}
                 disabled={busy}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-slate-950 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-slate-950 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Monitor className="w-4 h-4" />
                 <span>{busy ? 'פותח חדר...' : 'פתח חידון כמנחה'}</span>
@@ -110,10 +112,10 @@ export default function App() {
 
       {/* Error Banner */}
       {errorMsg && (
-        <div className="max-w-2xl mx-auto w-full px-4 pt-4">
+        <div className="max-w-2xl mx-auto w-full px-4 pt-2 shrink-0">
           <div
             role="alert"
-            className="bg-rose-950/90 border border-rose-500/40 rounded-2xl px-4 py-3 flex items-center justify-between gap-4 text-sm text-rose-100"
+            className="bg-rose-950/90 border border-rose-500/40 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-4 text-xs sm:text-sm text-rose-100"
           >
             <span>{errorMsg}</span>
             <button
@@ -128,7 +130,7 @@ export default function App() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main className="flex-1 min-h-0 flex flex-col overflow-y-auto">
         {session.role === 'host' && roomState ? (
           <HostView
             roomState={roomState}
@@ -149,10 +151,10 @@ export default function App() {
             onSubmitAnswer={(idx) => void submitAnswer(idx)}
           />
         ) : session.role && !roomState ? (
-          <div className="max-w-md mx-auto px-4 py-16 text-center">
-            <div className="bg-[#112042] border border-white/15 rounded-3xl p-8">
+          <div className="flex-1 flex items-center justify-center px-4">
+            <div className="max-w-md w-full bg-[#112042] border border-white/15 rounded-3xl p-6 sm:p-8 text-center">
               <p className="text-lg font-display font-bold text-white mb-2">מתחבר לחדר {session.pin}...</p>
-              <p className="text-sm text-slate-300 mb-6">טוען את נתוני החידון ממסד הנתונים</p>
+              <p className="text-sm text-slate-300 mb-5">טוען את נתוני החידון ממסד הנתונים</p>
               <button
                 type="button"
                 onClick={leaveSession}
@@ -163,8 +165,8 @@ export default function App() {
             </div>
           </div>
         ) : (
-          /* Landing Screen: Join via Phone PIN or Create Host Room */
-          <div className="relative overflow-hidden">
+          /* Landing Screen: Fits Landscape Without Scroll */
+          <div className="relative flex-1 min-h-0 flex flex-col justify-center overflow-hidden">
             {/* Hero Visual Backdrop */}
             <div className="absolute inset-0 pointer-events-none">
               {!backdropError ? (
@@ -181,41 +183,46 @@ export default function App() {
               <div className="absolute inset-0 bg-gradient-to-b from-[#081229]/70 via-[#081229]/80 to-[#081229]" />
             </div>
 
-            <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-              {/* Hero Title */}
-              <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-                <p className="text-sm font-medium text-amber-300 mb-3">
+            <div className="relative max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 short-landscape:py-2 flex flex-col justify-center gap-4 sm:gap-6 short-landscape:gap-2.5">
+              {/* Hero Title + Install Action */}
+              <div className="text-center max-w-3xl mx-auto">
+                <p className="text-xs sm:text-sm font-medium text-amber-300 mb-1.5 short-landscape:hidden">
                   30 שאלות חנוכה · 20 שניות לשאלה · מנגינת חג רציפה
                 </p>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold text-white leading-tight mb-4 text-balance">
-                  חידון חנוכה המשפחתי בשידור חי
-                </h1>
-                <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto">
+                <div className="flex flex-wrap items-center justify-center gap-3 mb-1.5 short-landscape:mb-1">
+                  <h1 className="text-2xl sm:text-4xl lg:text-5xl short-landscape:text-xl font-display font-extrabold text-white leading-tight text-balance">
+                    חידון חנוכה המשפחתי בשידור חי
+                  </h1>
+                  <PWAInstallButton variant="hero" />
+                </div>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto hidden sm:block short-landscape:hidden">
                   מציגים את השאלות על המסך המרכזי, מתחברים מהנייד עם קוד משחק בן 6 ספרות, ועונים בעזרת כפתורים צבעוניים בזמן אמת.
                 </p>
               </div>
 
               {/* Dual Entry Split: Player Join + Host Create */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch max-w-5xl mx-auto">
+              <div className="grid grid-cols-1 landscape:grid-cols-12 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch max-w-5xl w-full mx-auto">
                 {/* Player Join Card */}
-                <div className="lg:col-span-7 bg-[#112042]/95 backdrop-blur-md border border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                <div className="landscape:col-span-7 lg:col-span-7 bg-[#112042]/95 backdrop-blur-md border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-6 short-landscape:p-3 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className="w-11 h-11 rounded-2xl bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0">
-                        <Smartphone className="w-6 h-6" />
+                    <div className="flex items-center gap-2.5 mb-3 sm:mb-4 short-landscape:mb-2">
+                      <div className="w-9 h-9 short-landscape:w-7 short-landscape:h-7 rounded-xl bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0">
+                        <Smartphone className="w-5 h-5 short-landscape:w-4 short-landscape:h-4" />
                       </div>
                       <div>
-                        <h2 className="text-2xl font-display font-bold text-white">הצטרפות למשחק</h2>
-                        <p className="text-xs sm:text-sm text-slate-300">
+                        <h2 className="text-lg sm:text-2xl short-landscape:text-base font-display font-bold text-white">
+                          הצטרפות למשחק
+                        </h2>
+                        <p className="text-xs text-slate-300 short-landscape:hidden">
                           הזינו את קוד המשחק שמוצג על מסך המנחה
                         </p>
                       </div>
                     </div>
 
-                    <form onSubmit={handleJoinSubmit} className="space-y-5">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <form onSubmit={handleJoinSubmit} className="space-y-3 sm:space-y-4 short-landscape:space-y-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label htmlFor="pin-input" className="block text-sm font-medium text-slate-200 mb-2">
+                          <label htmlFor="pin-input" className="block text-xs sm:text-sm font-medium text-slate-200 mb-1">
                             קוד משחק (6 ספרות)
                           </label>
                           <input
@@ -228,12 +235,12 @@ export default function App() {
                             onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
                             placeholder="123456"
                             dir="ltr"
-                            className="w-full min-h-[52px] px-4 rounded-xl bg-[#081229] border border-white/15 focus:border-amber-400 focus:outline-none text-white font-mono-num text-xl font-bold text-center tracking-[0.2em] placeholder:text-slate-600"
+                            className="w-full min-h-[46px] short-landscape:min-h-[38px] px-3 rounded-xl bg-[#081229] border border-white/15 focus:border-amber-400 focus:outline-none text-white font-mono-num text-lg sm:text-xl font-bold text-center tracking-[0.2em] placeholder:text-slate-600"
                           />
                         </div>
 
                         <div>
-                          <label htmlFor="name-input" className="block text-sm font-medium text-slate-200 mb-2">
+                          <label htmlFor="name-input" className="block text-xs sm:text-sm font-medium text-slate-200 mb-1">
                             השם שלך במשחק
                           </label>
                           <input
@@ -243,16 +250,16 @@ export default function App() {
                             value={nameInput}
                             onChange={(e) => setNameInput(e.target.value)}
                             placeholder="למשל: דוד המכבי"
-                            className="w-full min-h-[52px] px-4 rounded-xl bg-[#081229] border border-white/15 focus:border-amber-400 focus:outline-none text-white text-base font-medium placeholder:text-slate-500"
+                            className="w-full min-h-[46px] short-landscape:min-h-[38px] px-3 rounded-xl bg-[#081229] border border-white/15 focus:border-amber-400 focus:outline-none text-white text-sm sm:text-base font-medium placeholder:text-slate-500"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <span className="block text-sm font-medium text-slate-200 mb-2.5">
+                        <span className="block text-xs font-medium text-slate-200 mb-1.5 short-landscape:hidden">
                           בחרו סמל חנוכה
                         </span>
-                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2">
                           {PLAYER_AVATARS.map((av) => {
                             const active = selectedAvatar === av.id;
                             return (
@@ -260,14 +267,16 @@ export default function App() {
                                 key={av.id}
                                 type="button"
                                 onClick={() => setSelectedAvatar(av.id)}
-                                className={`min-h-[60px] rounded-xl border flex flex-col items-center justify-center gap-1 p-2 transition-all cursor-pointer ${
+                                className={`min-h-[50px] short-landscape:min-h-[36px] rounded-xl border flex flex-col items-center justify-center gap-0.5 p-1.5 transition-all cursor-pointer ${
                                   active
                                     ? 'bg-amber-400/20 border-amber-400 text-amber-300'
                                     : 'bg-[#081229]/70 border-white/10 text-slate-300 hover:border-white/25'
                                 }`}
                               >
-                                <AvatarIcon avatarId={av.id} className="w-5 h-5" />
-                                <span className="text-[11px] font-medium whitespace-nowrap">{av.label}</span>
+                                <AvatarIcon avatarId={av.id} className="w-4 h-4 sm:w-5 sm:h-5" />
+                                <span className="text-[10px] sm:text-[11px] font-medium whitespace-nowrap short-landscape:hidden">
+                                  {av.label}
+                                </span>
                               </button>
                             );
                           })}
@@ -277,7 +286,7 @@ export default function App() {
                       <button
                         type="submit"
                         disabled={busy}
-                        className="w-full min-h-[54px] rounded-2xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-slate-950 font-display text-lg font-bold transition-all active:scale-[0.99] cursor-pointer"
+                        className="w-full min-h-[48px] short-landscape:min-h-[40px] rounded-xl sm:rounded-2xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-slate-950 font-display text-base sm:text-lg font-bold transition-all active:scale-[0.99] cursor-pointer"
                       >
                         {busy ? 'מתחבר לחדר...' : 'הצטרף לחידון'}
                       </button>
@@ -286,34 +295,38 @@ export default function App() {
                 </div>
 
                 {/* Host Create Card */}
-                <div className="lg:col-span-5 bg-[#112042]/95 backdrop-blur-md border border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                <div className="landscape:col-span-5 lg:col-span-5 bg-[#112042]/95 backdrop-blur-md border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-6 short-landscape:p-3 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center gap-3 mb-5">
-                      <div className="w-11 h-11 rounded-2xl bg-blue-500/20 text-blue-300 flex items-center justify-center shrink-0">
-                        <Monitor className="w-6 h-6" />
+                    <div className="flex items-center gap-2.5 mb-3 sm:mb-4 short-landscape:mb-2">
+                      <div className="w-9 h-9 short-landscape:w-7 short-landscape:h-7 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center shrink-0">
+                        <Monitor className="w-5 h-5 short-landscape:w-4 short-landscape:h-4" />
                       </div>
                       <div>
-                        <h2 className="text-2xl font-display font-bold text-white">אירוח החידון</h2>
-                        <p className="text-xs sm:text-sm text-slate-300">למקרן, טלוויזיה או מחשב מרכזי</p>
+                        <h2 className="text-lg sm:text-2xl short-landscape:text-base font-display font-bold text-white">
+                          אירוח החידון
+                        </h2>
+                        <p className="text-xs text-slate-300 short-landscape:hidden">
+                          למקרן, טלוויזיה או מחשב מרכזי
+                        </p>
                       </div>
                     </div>
 
-                    <ul className="space-y-3.5 text-sm text-slate-200 mb-8">
-                      <li className="pb-3 border-b border-white/10">
-                        <strong className="text-white block mb-0.5">קוד הצטרפות וברקוד QR</strong>
-                        <span className="text-slate-300">
+                    <ul className="space-y-2.5 sm:space-y-3 text-xs sm:text-sm text-slate-200 mb-4 short-landscape:space-y-1.5 short-landscape:mb-3">
+                      <li className="pb-2 border-b border-white/10">
+                        <strong className="text-white block">קוד הצטרפות וברקוד QR</strong>
+                        <span className="text-slate-300 short-landscape:hidden">
                           מקבלים מיד קוד בן 6 ספרות שכל 10+ המשתתפים מזינים בפלאפון.
                         </span>
                       </li>
-                      <li className="pb-3 border-b border-white/10">
-                        <strong className="text-white block mb-0.5">30 שאלות · 20 שניות · כפתור דילוג</strong>
-                        <span className="text-slate-300">
+                      <li className="pb-2 border-b border-white/10">
+                        <strong className="text-white block">30 שאלות · 20 שניות · כפתור דילוג</strong>
+                        <span className="text-slate-300 short-landscape:hidden">
                           מעקב זמנים אוטומטי ואפשרות לדלג לשאלה הבאה בכל רגע בלחיצה.
                         </span>
                       </li>
                       <li>
-                        <strong className="text-white block mb-0.5">פסקול חנוכה רציף</strong>
-                        <span className="text-slate-300">
+                        <strong className="text-white block">פסקול חנוכה רציף</strong>
+                        <span className="text-slate-300 short-landscape:hidden">
                           מחרוזת שירי חנוכה (מעוז צור, ימי החנוכה, סביבון, באנו חושך) לכל אורך המשחק.
                         </span>
                       </li>
@@ -324,7 +337,7 @@ export default function App() {
                     type="button"
                     onClick={handleHostCreate}
                     disabled={busy}
-                    className="w-full min-h-[54px] rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 disabled:opacity-60 text-white font-display text-lg font-bold transition-colors cursor-pointer"
+                    className="w-full min-h-[48px] short-landscape:min-h-[40px] rounded-xl sm:rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 disabled:opacity-60 text-white font-display text-base sm:text-lg font-bold transition-colors cursor-pointer"
                   >
                     {busy ? 'יוצר חדר חידון...' : 'צור חדר חידון חדש'}
                   </button>
@@ -334,6 +347,8 @@ export default function App() {
           </div>
         )}
       </main>
+
+      <OfflineIndicator />
     </div>
   );
 }
