@@ -1,0 +1,162 @@
+{
+  "entities": {
+    "QuizRoom": {
+      "title": "QuizRoom",
+      "description": "Live Hanukkah quiz room identified by a 6-digit PIN code.",
+      "type": "object",
+      "properties": {
+        "pin": {
+          "type": "string",
+          "pattern": "^\\d{6}$",
+          "minLength": 6,
+          "maxLength": 6,
+          "description": "6-digit room join PIN."
+        },
+        "hostId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 8,
+          "maxLength": 64,
+          "description": "Immutable host session identifier."
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["LOBBY", "QUESTION", "REVEAL", "LEADERBOARD", "PODIUM"],
+          "description": "Current quiz phase."
+        },
+        "questionIndex": {
+          "type": "integer",
+          "description": "Zero-based index of active Hanukkah question (0 to 29)."
+        },
+        "questionStartedAt": {
+          "type": "number",
+          "description": "Epoch ms timestamp when current question started, or 0 when inactive."
+        },
+        "questionEndsAt": {
+          "type": "number",
+          "description": "Epoch ms timestamp when 20-second timer expires, or 0 when inactive."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of room creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest state update."
+        }
+      },
+      "required": [
+        "pin",
+        "hostId",
+        "phase",
+        "questionIndex",
+        "questionStartedAt",
+        "questionEndsAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizPlayer": {
+      "title": "QuizPlayer",
+      "description": "A competitor connected from their phone inside a quiz room.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 8,
+          "maxLength": 64,
+          "description": "Player session ID matching the document ID."
+        },
+        "roomPin": {
+          "type": "string",
+          "pattern": "^\\d{6}$",
+          "minLength": 6,
+          "maxLength": 6,
+          "description": "Parent room 6-digit PIN."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Player display name."
+        },
+        "avatar": {
+          "type": "string",
+          "enum": ["dreidel", "menorah", "sufganiya", "oil", "coins", "candle"],
+          "description": "Selected Hanukkah avatar icon ID."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Cumulative quiz score."
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Consecutive correct answer streak."
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Total correct answers."
+        },
+        "lastAnswerQuestionIndex": {
+          "type": "integer",
+          "description": "Index of last answered question (-1 if none)."
+        },
+        "lastAnswerIndex": {
+          "type": "integer",
+          "description": "Option index (0-3) chosen on last answered question (-1 if none)."
+        },
+        "lastAnswerCorrect": {
+          "type": "boolean",
+          "description": "Whether the last submitted answer was correct."
+        },
+        "lastAnswerPoints": {
+          "type": "integer",
+          "description": "Points earned on the last answered question."
+        },
+        "connected": {
+          "type": "boolean",
+          "description": "Whether the player is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when player joined."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest player update."
+        }
+      },
+      "required": [
+        "id",
+        "roomPin",
+        "name",
+        "avatar",
+        "score",
+        "streak",
+        "correctCount",
+        "lastAnswerQuestionIndex",
+        "lastAnswerIndex",
+        "lastAnswerCorrect",
+        "lastAnswerPoints",
+        "connected",
+        "joinedAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/rooms/{pin}": {
+      "schema": { "$ref": "#/entities/QuizRoom" },
+      "description": "Live Hanukkah quiz room state keyed by 6-digit PIN."
+    },
+    "/rooms/{pin}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/QuizPlayer" },
+      "description": "Players joined in a specific quiz room."
+    }
+  }
+}

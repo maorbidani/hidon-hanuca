@@ -1,0 +1,245 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Boot connectivity check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // --- Reusable Validation Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPin(pin) {
+      return pin is string && pin.size() == 6 && pin.matches('^\\d{6}$');
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 8 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPhase(phase) {
+      return phase in ['LOBBY', 'QUESTION', 'REVEAL', 'LEADERBOARD', 'PODIUM'];
+    }
+
+    function isValidAvatar(avatar) {
+      return avatar in ['dreidel', 'menorah', 'sufganiya', 'oil', 'coins', 'candle'];
+    }
+
+    function isValidRoomShape(data, pin) {
+      return data.keys().hasAll([
+        'pin',
+        'hostId',
+        'phase',
+        'questionIndex',
+        'questionStartedAt',
+        'questionEndsAt',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'pin',
+        'hostId',
+        'phase',
+        'questionIndex',
+        'questionStartedAt',
+        'questionEndsAt',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.pin == pin
+      && isValidPin(data.pin)
+      && isValidId(data.hostId)
+      && isValidPhase(data.phase)
+      && data.questionIndex is int
+      && data.questionIndex >= 0
+      && data.questionIndex <= 29
+      && data.questionStartedAt is number
+      && data.questionStartedAt >= 0
+      && data.questionEndsAt is number
+      && data.questionEndsAt >= 0
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPlayerShape(data, pin, playerId) {
+      return data.keys().hasAll([
+        'id',
+        'roomPin',
+        'name',
+        'avatar',
+        'score',
+        'streak',
+        'correctCount',
+        'lastAnswerQuestionIndex',
+        'lastAnswerIndex',
+        'lastAnswerCorrect',
+        'lastAnswerPoints',
+        'connected',
+        'joinedAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'roomPin',
+        'name',
+        'avatar',
+        'score',
+        'streak',
+        'correctCount',
+        'lastAnswerQuestionIndex',
+        'lastAnswerIndex',
+        'lastAnswerCorrect',
+        'lastAnswerPoints',
+        'connected',
+        'joinedAt',
+        'updatedAt'
+      ])
+      && data.id == playerId
+      && isValidId(data.id)
+      && data.roomPin == pin
+      && isValidPin(data.roomPin)
+      && data.name is string
+      && data.name.size() >= 1
+      && data.name.size() <= 24
+      && isValidAvatar(data.avatar)
+      && data.score is int
+      && data.score >= 0
+      && data.score <= 100000
+      && data.streak is int
+      && data.streak >= 0
+      && data.streak <= 30
+      && data.correctCount is int
+      && data.correctCount >= 0
+      && data.correctCount <= 30
+      && data.lastAnswerQuestionIndex is int
+      && data.lastAnswerQuestionIndex >= -1
+      && data.lastAnswerQuestionIndex <= 29
+      && data.lastAnswerIndex is int
+      && data.lastAnswerIndex >= -1
+      && data.lastAnswerIndex <= 3
+      && data.lastAnswerCorrect is bool
+      && data.lastAnswerPoints is int
+      && data.lastAnswerPoints >= 0
+      && data.lastAnswerPoints <= 2000
+      && data.connected is bool
+      && data.joinedAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // --- Rooms Collection ---
+    match /rooms/{pin} {
+      // Only direct lookup by exact 6-digit PIN is permitted; listing all rooms is blocked
+      allow get: if isValidPin(pin);
+      allow list: if false;
+
+      allow create: if isValidPin(pin)
+        && isValidRoomShape(incoming(), pin)
+        && incoming().phase == 'LOBBY'
+        && incoming().questionIndex == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidPin(pin)
+        && isValidRoomShape(incoming(), pin)
+        && incoming().pin == existing().pin
+        && incoming().hostId == existing().hostId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'phase',
+          'questionIndex',
+          'questionStartedAt',
+          'questionEndsAt',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      // --- Players Subcollection ---
+      match /players/{playerId} {
+        allow get: if isValidPin(pin) && isValidId(playerId);
+        // Scoped list strictly bound to parent room pin
+        allow list: if isValidPin(pin) && resource.data.roomPin == pin;
+
+        allow create: if isValidPin(pin)
+          && isValidId(playerId)
+          && exists(/databases/$(database)/documents/rooms/$(pin))
+          && isValidPlayerShape(incoming(), pin, playerId)
+          && incoming().score == 0
+          && incoming().streak == 0
+          && incoming().correctCount == 0
+          && incoming().lastAnswerQuestionIndex == -1
+          && incoming().lastAnswerIndex == -1
+          && incoming().lastAnswerCorrect == false
+          && incoming().lastAnswerPoints == 0
+          && incoming().joinedAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidPin(pin)
+          && isValidId(playerId)
+          && isValidPlayerShape(incoming(), pin, playerId)
+          && incoming().id == existing().id
+          && incoming().roomPin == existing().roomPin
+          && incoming().joinedAt == existing().joinedAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action 1: Player submits answer to a new question (monotonic question index prevents double-scoring)
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'score',
+                'streak',
+                'correctCount',
+                'lastAnswerQuestionIndex',
+                'lastAnswerIndex',
+                'lastAnswerCorrect',
+                'lastAnswerPoints',
+                'connected',
+                'updatedAt'
+              ])
+              && incoming().lastAnswerQuestionIndex > existing().lastAnswerQuestionIndex
+              && incoming().score >= existing().score
+              && incoming().score - existing().score <= 2000
+              && incoming().correctCount >= existing().correctCount
+              && incoming().correctCount - existing().correctCount <= 1
+            )
+            // Action 2: Host resets player scores for a new round
+            || (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'score',
+                'streak',
+                'correctCount',
+                'lastAnswerQuestionIndex',
+                'lastAnswerIndex',
+                'lastAnswerCorrect',
+                'lastAnswerPoints',
+                'updatedAt'
+              ])
+              && incoming().score == 0
+              && incoming().streak == 0
+              && incoming().correctCount == 0
+              && incoming().lastAnswerQuestionIndex == -1
+              && incoming().lastAnswerIndex == -1
+              && incoming().lastAnswerCorrect == false
+              && incoming().lastAnswerPoints == 0
+            )
+            // Action 3: Player reconnect / presence update
+            || incoming().diff(existing()).affectedKeys().hasOnly(['connected', 'updatedAt'])
+          );
+
+        allow delete: if false;
+      }
+    }
+  }
+}

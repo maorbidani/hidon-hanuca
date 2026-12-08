@@ -1,0 +1,6 @@
+{
+  "name": "חידון חנוכה לייב",
+  "description": "משחק חידון חנוכה אינטראקטיבי בזמן אמת בסגנון קהוט עם 30 שאלות, טיימר של 20 שניות, קוד הצטרפות לפלאפון ומנגינת חנוכה רציפה.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
